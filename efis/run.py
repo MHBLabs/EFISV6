@@ -18,7 +18,7 @@ try:
     observed = soup.get_text(" ", strip=True)
     label = re.search(r'به[‌\s-]*روزرسانی قیمت[‌\s]*ها\s*[:：]\s*([^()]{5,60})', observed)
     for row in soup.select("tr"):
-        cells = [c.get_text(" ", strip=True) for c in row.select("td")]
+        cells = [c.get_text(" ", strip=True) for c in row.find_all(["th","td"], recursive=False)]
         if len(cells)<3: continue
         code = re.search(r'(?<![A-Z])(?:USD|GBP|EUR|OMR)(?![A-Z-])', cells[0])
         if not code or code[0] in quotes: continue
