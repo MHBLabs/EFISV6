@@ -15,16 +15,24 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Fetch main using the repository object format
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config credential.helper '!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f'
+          git fetch --depth=1 origin main
+          git checkout -B main FETCH_HEAD
       - run: python -m pip install requests beautifulsoup4
       - run: python efis/run.py
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EFIS_MODEL: ${{ vars.EFIS_MODEL }}
           SLOT: ${{ github.event.schedule }}
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add EFIS.sqlite index.html
